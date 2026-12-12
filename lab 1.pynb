@@ -1,0 +1,54 @@
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Parameters
+POP_SIZE = 10
+GENERATIONS = 20
+MUTATION_RATE = 0.1
+
+# Generate initial population (5-bit binary chromosomes)
+population = [''.join(random.choice('01') for _ in range(5))
+              for _ in range(POP_SIZE)]
+
+# Genetic Algorithm
+for gen in range(GENERATIONS):
+
+    # Evaluate fitness
+    population.sort(key=lambda x: fitness(int(x, 2)), reverse=True)
+
+    # Select best two individuals
+    new_population = population[:2]
+
+    # Crossover and mutation
+    while len(new_population) < POP_SIZE:
+
+        p1, p2 = random.sample(population[:5], 2)
+
+        point = random.randint(1, 4)
+
+        child = p1[:point] + p2[point:]
+
+        # Mutation
+        child = ''.join(
+            str(1 - int(bit)) if random.random() < MUTATION_RATE else bit
+            for bit in child
+        )
+
+        new_population.append(child)
+
+    population = new_population
+
+# Find best solution
+best = max(population, key=lambda x: fitness(int(x, 2)))
+
+x = int(best, 2)
+
+print("Best Solution (Binary):", best)
+print("Best Value of x:", x)
+print("Maximum Fitness:", fitness(x))
+     
+
+
