@@ -1,0 +1,85 @@
+
+import random
+import math
+
+# Define cities (coordinates)
+cities = [(0, 0), (1, 5), (5, 2), (6, 6), (8, 3)]
+n = len(cities)
+
+# Calculate distance between two cities
+def distance(i, j):
+    x1, y1 = cities[i]
+    x2, y2 = cities[j]
+    return math.sqrt((x2-x1)**2 + (y2-y1)**2)
+
+# Initialize parameters
+ants = 5
+iterations = 20
+alpha = 1
+beta = 2
+rho = 0.5
+Q = 100
+
+# Initialize pheromone trails
+pheromone = [[1 for j in range(n)] for i in range(n)]
+
+best_route = None
+best_distance = float('inf')
+
+# ACO Algorithm
+for iteration in range(iterations):
+
+    all_routes = []
+
+    # Each ant constructs a route
+    for ant in range(ants):
+
+        route = [random.randint(0, n-1)]
+        unvisited = list(range(n))
+
+        unvisited.remove(route[0])
+
+        while unvisited:
+
+            current = route[-1]
+
+            # Calculate probabilities
+            weights = [
+                pheromone[current][city]**alpha *
+                (1 / distance(current, city))**beta
+                for city in unvisited
+            ]
+
+            next_city = random.choices(unvisited, weights=weights)[0]
+
+            route.append(next_city)
+            unvisited.remove(next_city)
+
+        # Calculate total route distance
+        total = sum(distance(route[i], route[(i+1) % n])
+                    for i in range(n))
+
+        all_routes.append((route, total))
+
+        if total < best_distance:
+            best_distance = total
+            best_route = route.copy()
+
+    # Evaporate pheromones
+    for i in range(n):
+        for j in range(n):
+            pheromone[i][j] *= (1 - rho)
+
+    # Update pheromones
+    for route, total in all_routes:
+        for i in range(n):
+            a = route[i]
+            b = route[(i+1) % n]
+            pheromone[a][b] += Q / total
+            pheromone[b][a] += Q / total
+
+# Output
+print("Best Route:", best_route + [best_route[0]])
+print("Shortest Distance:", round(best_distance, 2))
+
+     
