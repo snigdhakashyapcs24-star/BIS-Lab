@@ -1,0 +1,59 @@
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Parameters
+population_size = 10
+generations = 20
+mutation_rate = 0.1
+
+# Initialize population (5-bit binary strings)
+population = [''.join(random.choice('01') for _ in range(5))
+              for _ in range(population_size)]
+
+# Gene Expression Algorithm
+for i in range(generations):
+
+    # Evaluate fitness and sort population
+    population.sort(key=lambda x: fitness(int(x, 2)), reverse=True)
+
+    # Selection
+    new_population = population[:2]
+
+    # Crossover and Mutation
+    while len(new_population) < population_size:
+
+        p1, p2 = random.sample(population[:5], 2)
+
+        point = random.randint(1, 4)
+
+        child = p1[:point] + p2[point:]
+
+        # Mutation
+        child = ''.join(
+            str(1 - int(bit)) if random.random() < mutation_rate else bit
+            for bit in child
+        )
+
+        # Gene Expression (binary to decimal)
+        new_population.append(child)
+
+    population = new_population
+
+# Find best solution
+best = max(population, key=lambda x: fitness(int(x, 2)))
+
+x = int(best, 2)
+
+# Output
+print("Best Genetic Sequence:", best)
+print("Best Solution:", x)
+print("Maximum Fitness:", fitness(x))
+     
+
+Best Genetic Sequence: 11111
+Best Solution: 31
+
+Maximum Fitness: 961
