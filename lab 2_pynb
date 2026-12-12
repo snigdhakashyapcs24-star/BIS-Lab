@@ -1,0 +1,51 @@
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Parameters
+particles = 10
+iterations = 50
+w = 0.5
+c1 = 1
+c2 = 2
+
+# Initialize particles
+positions = [random.uniform(-10, 10) for _ in range(particles)]
+velocities = [random.uniform(-1, 1) for _ in range(particles)]
+
+pbest = positions.copy()
+gbest = min(pbest, key=fitness)
+
+# PSO Algorithm
+for i in range(iterations):
+
+    for j in range(particles):
+
+        # Update velocity
+        r1 = random.random()
+        r2 = random.random()
+
+        velocities[j] = (w * velocities[j] +
+                         c1 * r1 * (pbest[j] - positions[j]) +
+                         c2 * r2 * (gbest - positions[j]))
+
+        # Update position
+        positions[j] += velocities[j]
+
+        # Update personal best
+        if fitness(positions[j]) < fitness(pbest[j]):
+            pbest[j] = positions[j]
+
+        # Update global best
+        if fitness(pbest[j]) < fitness(gbest):
+            gbest = pbest[j]
+
+# Output
+print("Best Position:", round(gbest, 4))
+print("Minimum Fitness:", round(fitness(gbest), 4))
+     
+
+Best Position: -0.0
+Minimum Fitness: 0.0
