@@ -1,0 +1,57 @@
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Parameters
+cells = 10
+iterations = 50
+
+# Initialize population
+population = [random.uniform(-10, 10) for _ in range(cells)]
+
+# Find best solution
+best = min(population, key=fitness)
+
+# Parallel Cellular Algorithm
+for i in range(iterations):
+
+    new_population = population.copy()
+
+    for j in range(cells):
+
+        # Find left and right neighbors
+        left = population[(j - 1) % cells]
+        right = population[(j + 1) % cells]
+
+        # Select best neighbor
+        neighbors = [population[j], left, right]
+        local_best = min(neighbors, key=fitness)
+
+        # Generate new solution
+        new = local_best + random.uniform(-1, 1)
+
+        # Keep solution within limits
+        new = max(-10, min(10, new))
+
+        # Update if better
+        if fitness(new) < fitness(population[j]):
+            new_population[j] = new
+
+    population = new_population
+
+    # Update global best
+    current = min(population, key=fitness)
+
+    if fitness(current) < fitness(best):
+        best = current
+
+# Output
+print("Best Solution:", round(best, 4))
+print("Minimum Fitness:", round(fitness(best), 4))
+     
+
+Best Solution: -0.0004
+
+Minimum Fitness: 0.0
