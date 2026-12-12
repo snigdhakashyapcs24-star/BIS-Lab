@@ -1,0 +1,56 @@
+import random
+
+# Fitness function
+def fitness(x):
+    return x * x
+
+# Parameters
+nests = 10
+iterations = 50
+pa = 0.25
+
+# Initialize population
+population = [random.uniform(-10, 10) for _ in range(nests)]
+
+# Find best solution
+best = min(population, key=fitness)
+
+# Cuckoo Search Algorithm
+for i in range(iterations):
+
+    # Generate new solutions using Levy flights
+    for j in range(nests):
+
+        step = random.choice([-1, 1]) * random.paretovariate(1.5)
+
+        new = population[j] + 0.1 * step * random.uniform(-1, 1)
+
+        # Keep solution within limits
+        new = max(-10, min(10, new))
+
+        # Replace if better
+        if fitness(new) < fitness(population[j]):
+            population[j] = new
+
+    # Abandon worst nests
+    population.sort(key=fitness)
+
+    count = int(pa * nests)
+
+    for j in range(count):
+        population[-(j+1)] = random.uniform(-10, 10)
+
+    # Update best solution
+    current = min(population, key=fitness)
+
+    if fitness(current) < fitness(best):
+        best = current
+
+# Output
+print("Best Solution:", round(best, 4))
+print("Minimum Fitness:", round(fitness(best), 4))
+     
+
+Best Solution: 0.0001
+
+Minimum Fitness: 0.0
